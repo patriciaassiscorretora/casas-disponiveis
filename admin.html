@@ -66,7 +66,7 @@ section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);bord
     <label class="field">Quartos<input id="fBeds" type="number" min="0" placeholder="Ex.: 3"></label>
     <label class="field">Banheiros<input id="fBaths" type="number" min="0" placeholder="Ex.: 2"></label>
     <label class="field">Área (m²)<input id="fArea" placeholder="Ex.: 120"></label>
-    <label class="field">Fotos do imóvel<input id="fPhotos" type="file" accept="image/*" multiple><span class="help">Pode enviar fotos grandes: o site comprime automaticamente.</span></label>
+    <label class="field">Fotos do imóvel (até 10)<input id="fPhotos" type="file" accept="image/*" multiple><span class="help">Até 10 fotos por imóvel: o painel comprime automaticamente para caber no Firestore.</span></label>
     <label class="field full">Descrição<textarea id="fDesc" placeholder="Descreva os detalhes, diferenciais e condições do imóvel."></textarea></label>
     <label class="field">WhatsApp do corretor<input id="fWhats" placeholder="DDD + número, somente números"><span class="help">Ex.: 5532999999999.</span></label>
     <label class="field">Situação inicial<select id="fStatus"><option value="available">Disponível</option><option value="sold">Vendida</option></select></label>
@@ -134,6 +134,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const MAX_PHOTOS = 10;
 
 let homes = [], leads = [], editingId = null, unsubs = [];
 const $ = id => document.getElementById(id);
@@ -141,35 +142,60 @@ const digits = v => String(v || "").replace(/\D/g, "");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const money = v => { const n = Number(v); return n > 0 ? n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : "Consulte o valor"; };
 
-function toast(t) { $("toast").textContent = t; $("toast").style.display = "block"; setTimeout(() => $("toast").style.display = "none", 3200); }
+function toast(t) { $("toast").textContent = t; $("toast").style.display = "block"; setTimeout(() => $("toast").style.display = "none", 3600); }
 window.formatPrice = el => { const v = el.value.replace(/\D/g, ""); el.value = v ? (Number(v) / 100).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : ""; };
 function parsePrice(s) { const v = String(s || "").replace(/\D/g, ""); return v ? Number(v) / 100 : 0; }
 
-function compressImage(file, maxDim = 1000, quality = 0.72) {
+function loadImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
     reader.onload = () => {
       const img = new Image();
       img.onerror = reject;
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          const ratio = Math.min(maxDim / width, maxDim / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
+      img.onload = () => resolve(img);
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function renderCompressed(img, maxDim, quality) {
+  let { width, height } = img;
+  if (width > maxDim || height > maxDim) {
+    const ratio = Math.min(maxDim / width, maxDim / height);
+    width = Math.max(1, Math.round(width * ratio));
+    height = Math.max(1, Math.round(height * ratio));
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+async function compressBatchToLimit(imgs, baseMetaBytes, maxDocBytes = 980 * 1024) {
+  const tiers = [
+    [1000, 0.72],
+    [850, 0.64],
+    [720, 0.56],
+    [640, 0.48],
+    [560, 0.42]
+  ];
+  const count = imgs.length;
+  const startIdx = count >= 8 ? 3 : count >= 5 ? 2 : count >= 3 ? 1 : 0;
+  let photos = [];
+
+  for (let i = startIdx; i < tiers.length; i++) {
+    const [maxDim, quality] = tiers[i];
+    photos = imgs.map(img => renderCompressed(img, maxDim, quality));
+    const photosBytes = photos.reduce((acc, p) => acc + p.length, 0);
+    if (baseMetaBytes + photosBytes <= maxDocBytes) {
+      return { ok: true, photos };
+    }
+  }
+  return { ok: false, photos };
 }
 
 function stopListeners() {
@@ -250,22 +276,11 @@ window.saveHome = async () => {
   btn.disabled = true;
 
   try {
-    const files = [...$("fPhotos").files].filter(f => f.type.startsWith("image/"));
-    let photos = [];
-    if (files.length) {
-      btn.textContent = "Comprimindo fotos...";
-      const maxDim = files.length > 4 ? 720 : files.length > 2 ? 850 : 1000;
-      const quality = files.length > 4 ? 0.58 : files.length > 2 ? 0.65 : 0.72;
-      for (const f of files) {
-        photos.push(await compressImage(f, maxDim, quality));
-      }
-      const totalBytes = photos.reduce((acc, p) => acc + p.length, 0);
-      if (totalBytes > 900 * 1024) {
-        photos = [];
-        for (const f of files) {
-          photos.push(await compressImage(f, 600, 0.5));
-        }
-      }
+    const rawFiles = [...$("fPhotos").files].filter(f => f.type.startsWith("image/"));
+    let files = rawFiles;
+    if (rawFiles.length > MAX_PHOTOS) {
+      files = rawFiles.slice(0, MAX_PHOTOS);
+      toast(`Limite de ${MAX_PHOTOS} fotos por imóvel: usando as ${MAX_PHOTOS} primeiras.`);
     }
 
     const old = editingId ? homes.find(h => String(h.id) === String(editingId)) : null;
@@ -277,7 +292,7 @@ window.saveHome = async () => {
       other: $("fOwnerOther").value.trim()
     };
 
-    const payload = {
+    const basePayload = {
       title,
       type: $("fType").value,
       location,
@@ -286,16 +301,29 @@ window.saveHome = async () => {
       baths: $("fBaths").value,
       area: $("fArea").value,
       desc: $("fDesc").value,
-      photos: photos.length ? photos : (old?.photos || []),
       whats: digits($("fWhats").value),
       status: $("fStatus").value,
       owner,
       createdAt: old?.createdAt || Date.now()
     };
+    const metaBytes = JSON.stringify({ ...basePayload, photos: [] }).length;
 
-    const approxSize = JSON.stringify(payload).length;
-    if (approxSize > 980 * 1024) {
-      toast("Muitas fotos no mesmo anúncio (limite do Firestore). Tente enviar menos fotos por imóvel.");
+    let photos = old?.photos || [];
+    if (files.length) {
+      btn.textContent = "Comprimindo fotos...";
+      const imgs = [];
+      for (const f of files) imgs.push(await loadImage(f));
+      const res = await compressBatchToLimit(imgs, metaBytes);
+      if (!res.ok) {
+        toast("Mesmo comprimidas, essas fotos excedem o limite de 1 MB do Firestore. Reduza a quantidade.");
+        return;
+      }
+      photos = res.photos;
+    }
+
+    const payload = { ...basePayload, photos };
+    if (JSON.stringify(payload).length > 980 * 1024) {
+      toast("O anúncio ultrapassou o limite do Firestore. Remova fotos antigas ou reduza o texto.");
       return;
     }
 
@@ -307,8 +335,7 @@ window.saveHome = async () => {
     toast("Falha ao salvar (verifique regras do Firestore ou quantidade de fotos).");
   } finally {
     btn.disabled = false;
-    if (editingId === null) btn.textContent = "Adicionar imóvel";
-    else btn.textContent = prevText;
+    btn.textContent = editingId === null ? "Adicionar imóvel" : prevText;
   }
 };
 
