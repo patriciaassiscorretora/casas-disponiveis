@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b30">
+<title>Casas Disponíveis | Imóveis à venda</title>
+<style>
+:root{--green:#173b30;--green2:#245746;--gold:#d2b477;--ink:#1d2925;--muted:#68766e;--bg:#f5f7f4;--line:#e1e8e2}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:1.3rem}.brand span{color:#e5c98e}nav{display:flex;gap:18px}nav a{color:#eff6f0;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#17251f;text-decoration:none;font-weight:750;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font:inherit;font-weight:750}
+.btn.green{background:var(--green);color:white}.btn.light{background:#edf2ed;color:var(--green)}
+.hero{padding:58px 5%;background:linear-gradient(115deg,#173b30,#2c604b);color:white}.kicker{color:#e5c98e;text-transform:uppercase;font-size:.77rem;letter-spacing:1.4px;font-weight:800}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;max-width:730px;margin:12px 0}.hero p{max-width:600px;color:#e2ece5;line-height:1.6}
+.search{display:flex;gap:9px;max-width:940px;margin-top:24px;flex-wrap:wrap}.search input,.search select{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;background:white;color:var(--ink)}
+.search input{flex:2 1 200px}.search select{flex:1 1 130px}
+section{padding:38px 5%}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}h2{margin:0;font-size:1.75rem}.muted{color:var(--muted);line-height:1.5;margin:7px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 5px 18px #12261b0a;display:flex;flex-direction:column}
+.photo{height:200px;background:#e3eae4;position:relative;display:grid;place-items:center;color:#597265;font-size:3rem;overflow:hidden;cursor:pointer}.photo img{width:100%;height:100%;object-fit:cover}.status{position:absolute;left:12px;top:12px;padding:6px 9px;border-radius:5px;background:#e5f5e9;color:#176b36;font-size:.72rem;font-weight:850;text-transform:uppercase;z-index:2}
+.navbtn{position:absolute;top:50%;transform:translateY(-50%);background:#0000007a;color:#fff;border:0;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:grid;place-items:center;z-index:2}.navbtn.prev{left:8px}.navbtn.next{right:8px}
+.photocount{position:absolute;right:9px;bottom:9px;background:#00000080;color:#fff;font-size:.72rem;padding:2px 7px;border-radius:99px;font-weight:700}
+.body{padding:17px;display:flex;flex-direction:column;flex:1}.loc{font-size:.88rem;color:var(--muted)}.body h3{margin:7px 0;cursor:pointer}.price{font-size:1.3rem;font-weight:850;color:var(--green);margin:8px 0}.body p{color:var(--muted);font-size:.9rem;line-height:1.5;min-height:38px}.details{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;color:#526158;font-size:.84rem;margin-top:auto}.card-actions{display:flex;gap:8px;margin-top:14px}.card-actions .btn{flex:1}
+footer{background:#10271f;color:#d5e1d9;padding:25px 5%;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172d24;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:30;max-width:90%;text-align:center}
+.modal-bg{position:fixed;inset:0;background:#0d1c16b8;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-bg.open{display:flex}.modal{background:#fff;border-radius:14px;max-width:700px;width:100%;max-height:92vh;overflow:auto;position:relative}.modal-close{position:absolute;top:10px;right:10px;z-index:4;background:#fff;color:var(--ink);border:0;width:34px;height:34px;border-radius:50%;font-size:1.25rem;cursor:pointer;display:grid;place-items:center}.modal-photo{height:320px;background:#e3eae4;position:relative;display:grid;place-items:center;font-size:3.5rem;color:#597265}.modal-photo img{width:100%;height:100%;object-fit:cover}.modal-body{padding:20px}.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 0}.thumbs img{width:62px;height:46px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:.6;border:2px solid transparent}.thumbs img.active{opacity:1;border-color:var(--green)}
+@media(max-width:760px){nav{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search{flex-direction:column}.hero{padding:45px 5%}.modal-photo{height:230px}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.card-actions{flex-direction:column}}
+</style></head>
+<body>
+<header><div class="brand">CASAS <span>DISPONÍVEIS</span></div><nav><a href="#inicio">Início</a><a href="#imoveis">Imóveis</a></nav><a class="btn" href="#imoveis">Ver imóveis</a></header>
+<main>
+<section class="hero" id="inicio"><div class="kicker">Seu próximo endereço começa aqui</div><h1>Encontre um lugar para chamar de seu.</h1><p>Veja imóveis disponíveis, conheça os detalhes e fale diretamente com o corretor para tirar dúvidas ou agendar uma visita.</p>
+<div class="search">
+<input id="searchText" placeholder="Buscar por cidade, bairro ou título">
+<select id="filterType"><option value="">Todos os tipos</option><option>Casa</option><option>Apartamento</option><option>Terreno</option><option>Sítio</option><option>Fazenda</option><option>Comercial</option></select>
+<select id="filterBeds"><option value="">Quartos</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
+<select id="filterMaxPrice"><option value="">Até qualquer valor</option><option value="200000">Até R$ 200 mil</option><option value="350000">Até R$ 350 mil</option><option value="500000">Até R$ 500 mil</option><option value="800000">Até R$ 800 mil</option><option value="1200000">Até R$ 1,2 mi</option></select>
+<button class="btn" onclick="filterHomes()">Buscar</button>
+</div></section>
+<section id="imoveis"><div class="sectionhead"><div><h2>Imóveis disponíveis</h2><p class="muted">Entre em contato para consultar condições e agendar uma visita.</p></div></div><div class="cards" id="cards"></div></section>
+</main>
+<footer><div><strong>CASAS DISPONÍVEIS</strong><p>Imóveis à venda</p></div><div>Atendimento direto com o corretor</div></footer>
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">×</button><div class="modal-photo" id="mPhoto"></div><div class="thumbs" id="mThumbs"></div><div class="modal-body"><div class="loc" id="mLoc"></div><h2 id="mTitle" style="margin:6px 0"></h2><div class="price" id="mPrice"></div><div class="details" id="mDetails"></div><p id="mDesc" style="white-space:pre-line;line-height:1.6;margin:14px 0"></p><button class="btn green" id="mBuy" style="width:100%">Tenho interesse / Comprar</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKYwIJyZh20i-uP422XmRSuT5JE3vSgko",
+  authDomain: "casas-clientes.firebaseapp.com",
+  projectId: "casas-clientes",
+  storageBucket: "casas-clientes.firebasestorage.app",
+  messagingSenderId: "322342125862",
+  appId: "1:322342125862:web:e0f9dd35faaf6413eac1e7",
+  measurementId: "G-CZLE72NKS4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let homes = [], defaultWhats = "", cardIdx = {}, mHome = null, mIdx = 0;
+const $ = id => document.getElementById(id);
+const digits = v => String(v || "").replace(/\D/g, "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const money = v => { const n = Number(v); return n > 0 ? n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : "Consulte o valor"; };
+const icon = t => t === "Apartamento" ? "🏢" : t === "Terreno" ? "🌳" : t === "Fazenda" ? "🚜" : t === "Comercial" ? "🏬" : "🏡";
+function toast(t) { $("toast").textContent = t; $("toast").style.display = "block"; setTimeout(() => $("toast").style.display = "none", 2600); }
+
+onSnapshot(collection(db, "imoveis"), snap => {
+  homes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  filterHomes();
+});
+
+onSnapshot(doc(db, "config", "geral"), snap => {
+  defaultWhats = snap.exists() ? (snap.data().whatsapp || "") : "";
+});
+
+function render(list = homes) {
+  const shown = list.filter(h => h.status !== "sold");
+  $("cards").innerHTML = shown.map(h => {
+    const ps = h.photos || [], i = (cardIdx[h.id] || 0) % Math.max(ps.length, 1);
+    const nav = ps.length > 1 ? `<button class="navbtn prev" onclick="event.stopPropagation();stepCard('${esc(h.id)}',-1)">‹</button><button class="navbtn next" onclick="event.stopPropagation();stepCard('${esc(h.id)}',1)">›</button><span class="photocount">${i+1}/${ps.length}</span>` : "";
+    return `<article class="card">
+      <div class="photo" onclick="openModal('${esc(h.id)}')">${ps.length ? `<img src="${ps[i]}" alt="${esc(h.title)}">` : icon(h.type)}<span class="status">Disponível</span>${nav}</div>
+      <div class="body">
+        <div class="loc">${esc(h.location)}</div>
+        <h3 onclick="openModal('${esc(h.id)}')">${esc(h.title)}</h3>
+        <div class="price">${money(h.price)}</div>
+        <p>${esc(h.desc || "Entre em contato para mais informações.")}</p>
+        <div class="details"><span>🛏 ${h.beds || "—"} quartos</span><span>🚿 ${h.baths || "—"} banheiros</span><span>📐 ${h.area || "—"} m²</span></div>
+        <div class="card-actions">
+          <button class="btn light" onclick="openModal('${esc(h.id)}')">Detalhes</button>
+          <button class="btn green" onclick="buy('${esc(h.id)}')">Tenho interesse / Comprar</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("") || '<p class="muted">Nenhum imóvel disponível no momento.</p>';
+}
+
+window.stepCard = (id, d) => { const h = homes.find(x => String(x.id) === String(id)); if (!h || !h.photos || h.photos.length < 2) return; cardIdx[id] = ((cardIdx[id] || 0) + d + h.photos.length) % h.photos.length; filterHomes(); };
+window.filterHomes = () => {
+  const q = $("searchText").value.toLowerCase(), t = $("filterType").value, b = Number($("filterBeds").value) || 0, p = Number($("filterMaxPrice").value) || 0;
+  render(homes.filter(h => h.status !== "sold" && (!t || h.type === t) && (!b || Number(h.beds || 0) >= b) && (!p || (Number(h.price || 0) > 0 && Number(h.price) <= p)) && (!q || (h.location + " " + h.title + " " + (h.desc || "")).toLowerCase().includes(q))));
+};
+
+window.openModal = id => {
+  const h = homes.find(x => String(x.id) === String(id)); if (!h) return;
+  mHome = h; mIdx = 0;
+  $("mLoc").textContent = `${h.location} · ${h.type}`;
+  $("mTitle").textContent = h.title;
+  $("mPrice").textContent = money(h.price);
+  $("mDetails").innerHTML = `<span>🛏 ${h.beds || "—"} quartos</span><span>🚿 ${h.baths || "—"} banheiros</span><span>📐 ${h.area || "—"} m²</span>`;
+  $("mDesc").textContent = h.desc || "Entre em contato para mais informações.";
+  $("mBuy").onclick = () => buy(h.id);
+  renderModal();
+  $("modalBg").classList.add("open");
+};
+
+window.closeModal = () => $("modalBg").classList.remove("open");
+
+function renderModal() {
+  if (!mHome) return;
+  const ps = mHome.photos || [];
+  if (!ps.length) { $("mPhoto").innerHTML = icon(mHome.type); $("mThumbs").innerHTML = ""; return; }
+  const nav = ps.length > 1 ? `<button class="navbtn prev" onclick="stepModal(-1)">‹</button><button class="navbtn next" onclick="stepModal(1)">›</button><span class="photocount">${mIdx+1}/${ps.length}</span>` : "";
+  $("mPhoto").innerHTML = `<img src="${ps[mIdx]}" alt="${esc(mHome.title)}">${nav}`;
+  $("mThumbs").innerHTML = ps.length > 1 ? ps.map((p, i) => `<img src="${p}" class="${i === mIdx ? "active" : ""}" onclick="setModalPhoto(${i})">`).join("") : "";
+}
+
+window.setModalPhoto = i => { mIdx = i; renderModal(); };
+window.stepModal = d => { if (!mHome || !mHome.photos || mHome.photos.length < 2) return; mIdx = (mIdx + d + mHome.photos.length) % mHome.photos.length; renderModal(); };
+
+window.buy = async id => {
+  const h = homes.find(x => String(x.id) === String(id));
+  if (!h || h.status === "sold") return;
+  const num = digits(h.whats || defaultWhats);
+  if (!num) { toast("Contato do corretor ainda não configurado."); return; }
+  try {
+    await addDoc(collection(db, "interesses"), {
+      imovelId: String(h.id),
+      imovelTitulo: h.title || "",
+      imovelLocation: h.location || "",
+      data: new Date().toLocaleString("pt-BR"),
+      createdAt: Date.now()
+    });
+  } catch {}
+  const msg = `Olá! Tenho interesse no imóvel "${h.title}" em ${h.location}. Gostaria de mais informações e de agendar uma visita.`;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+};
+</script></body></html>
