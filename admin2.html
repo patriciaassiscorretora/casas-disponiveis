@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b30">
+<title>Painel do Administrador | Casas Disponíveis</title>
+<style>
+:root{--green:#173b30;--green2:#245746;--gold:#d2b477;--ink:#1d2925;--muted:#68766e;--bg:#f5f7f4;--line:#e1e8e2;--red:#a83232}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:1.3rem}.brand span{color:#e5c98e}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#17251f;text-decoration:none;font-weight:750;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font:inherit;font-weight:750}
+.btn.green{background:var(--green);color:white}.btn.light{background:#edf2ed;color:var(--green)}.btn.danger{background:#fae8e8;color:#982c2c}
+section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;max-width:1000px;margin:auto;box-shadow:0 5px 18px #12261b0a}
+.login-box{max-width:400px;margin:48px auto;text-align:left}.login-box h2{margin-bottom:6px}
+.paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{margin:0;font-size:1.6rem}.muted{color:var(--muted);line-height:1.5;margin:6px 0 0}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.field{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:650}.field.full{grid-column:1/-1}
+.field input,.field textarea,.field select{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;background:white;color:var(--ink)}
+.field textarea{min-height:78px;resize:vertical}.help{font-size:.82rem;color:var(--muted);font-weight:400}
+.owner-box{grid-column:1/-1;background:#f5f8f5;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:6px}
+.owner-box h3{margin:0 0 4px;font-size:1rem;color:var(--green)}.owner-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.adminlist{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}.adminrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.adminrow small{display:block;color:var(--muted);margin-top:3px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions .btn{padding:8px 10px;font-size:.82rem}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172d24;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:30;max-width:90%;text-align:center}
+.modal-bg{position:fixed;inset:0;background:#0d1c16b8;display:none;align-items:center;justify-content:center;padding:16px;z-index:25}.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;position:relative;box-shadow:0 18px 40px #00000035}
+.modal-close{position:absolute;top:10px;right:10px;background:#edf2ed;color:var(--ink);border:0;width:32px;height:32px;border-radius:50%;font-size:1.2rem;cursor:pointer;display:grid;place-items:center}
+.owner-info{margin:14px 0;display:grid;gap:10px;font-size:.95rem}.owner-info div{background:#f5f7f4;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.owner-info strong{display:block;font-size:.78rem;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.owner-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.owner-btns .btn{flex:1}
+@media(max-width:520px){.formgrid,.owner-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.adminrow{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header>
+  <div class="brand">CASAS <span>ADMIN</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="clientes.html" target="_blank">Abrir site dos clientes</a>
+    <button class="btn light" id="logoutBtn" style="display:none" onclick="logout()">Sair</button>
+  </div>
+</header>
+
+<main>
+<!-- Tela de login -->
+<section id="loginSection">
+  <div class="panel login-box">
+    <h2>Entrar no painel</h2>
+    <p class="muted">Use o e-mail e a senha de administrador cadastrados no Firebase.</p>
+    <div style="display:grid;gap:12px;margin-top:18px">
+      <label class="field">E-mail<input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" autocomplete="username"></label>
+      <label class="field">Senha<input id="loginPass" type="password" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></label>
+      <button class="btn green" id="loginBtn" onclick="login()" style="width:100%;margin-top:4px">Entrar</button>
+      <span class="help" id="loginError" style="color:var(--red);display:none"></span>
+    </div>
+  </div>
+</section>
+
+<!-- Painel protegido -->
+<section id="adminSection" style="display:none"><div class="panel">
+  <div class="paneltop">
+    <div><h2>Área do administrador / corretor</h2><p class="muted">Sincronizado em tempo real com o site dos clientes via Firebase Firestore.</p></div>
+    <span class="help" id="syncStatus">Conectando...</span>
+  </div>
+  <div class="formgrid">
+    <label class="field">Título do anúncio<input id="fTitle" placeholder="Ex.: Casa com 3 quartos no Centro"></label>
+    <label class="field">Tipo de imóvel<select id="fType"><option>Casa</option><option>Apartamento</option><option>Terreno</option><option>Sítio</option><option>Fazenda</option><option>Comercial</option></select></label>
+    <label class="field">Cidade e bairro<input id="fLocation" placeholder="Ex.: São João del-Rei, Centro"></label>
+    <label class="field">Preço (R$)<input id="fPrice" placeholder="Ex.: 350000" oninput="formatPrice(this)"></label>
+    <label class="field">Quartos<input id="fBeds" type="number" min="0" placeholder="Ex.: 3"></label>
+    <label class="field">Banheiros<input id="fBaths" type="number" min="0" placeholder="Ex.: 2"></label>
+    <label class="field">Área (m²)<input id="fArea" placeholder="Ex.: 120"></label>
+    <label class="field">Fotos do imóvel<input id="fPhotos" type="file" accept="image/*" multiple><span class="help">Selecione fotos leves (limite de ~1 MB por documento no Firestore).</span></label>
+    <label class="field full">Descrição<textarea id="fDesc" placeholder="Descreva os detalhes, diferenciais e condições do imóvel."></textarea></label>
+    <label class="field">WhatsApp do corretor<input id="fWhats" placeholder="DDD + número, somente números"><span class="help">Ex.: 5532999999999.</span></label>
+    <label class="field">Situação inicial<select id="fStatus"><option value="available">Disponível</option><option value="sold">Vendida</option></select></label>
+
+    <div class="owner-box">
+      <h3>Dados do proprietário (privado — só aparece no Admin)</h3>
+      <span class="help">Essas informações não vão para o site dos clientes. Use para contatar o dono quando surgir um interessado.</span>
+      <div class="owner-grid">
+        <label class="field">Nome do proprietário<input id="fOwnerName" placeholder="Ex.: João da Silva"></label>
+        <label class="field">Telefone / WhatsApp do dono<input id="fOwnerPhone" placeholder="DDD + número"></label>
+        <label class="field">E-mail do proprietário<input id="fOwnerEmail" type="email" placeholder="Ex.: joao@email.com"></label>
+        <label class="field">Outros contatos / observações<input id="fOwnerOther" placeholder="Ex.: Instagram, ligar após 18h..."></label>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:15px">
+    <button class="btn green" id="saveBtn" onclick="saveHome()">Adicionar imóvel</button>
+    <button class="btn light" onclick="clearForm()">Limpar formulário</button>
+  </div>
+  <div class="adminlist"><h3 style="margin:0 0 8px">Clientes interessados (cliques no WhatsApp)</h3><div id="leadsList"></div></div>
+  <div class="adminlist"><h3 style="margin:0 0 8px">Seus anúncios</h3><div id="adminList"></div></div>
+  <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:17px">
+    <label class="field">WhatsApp padrão da loja/corretor<input id="defaultWhats" placeholder="Ex.: 5532999999999" onchange="saveDefaultWhats()"></label>
+    <p class="help">Esse número será usado nos botões de interesse do site dos clientes quando um anúncio não tiver número próprio.</p>
+  </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+    <button class="btn light" onclick="exportBackup()">Exportar dados (.json)</button>
+    <button class="btn light" onclick="document.getElementById('importFile').click()">Importar dados (.json)</button>
+    <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importBackup(this)">
+    <span class="help">Use para backup ou migração.</span>
+  </div>
+</div></section>
+</main>
+
+<div class="modal-bg" id="ownerModal" onclick="if(event.target===this)closeOwnerModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOwnerModal()" aria-label="Fechar">×</button>
+    <h3 style="margin:0 28px 4px 0;color:var(--green)" id="oTitle"></h3>
+    <span class="help">Dados privados do proprietário</span>
+    <div class="owner-info" id="oInfo"></div>
+    <div class="owner-btns" id="oBtns"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKYwIJyZh20i-uP422XmRSuT5JE3vSgko",
+  authDomain: "casas-clientes.firebaseapp.com",
+  projectId: "casas-clientes",
+  storageBucket: "casas-clientes.firebasestorage.app",
+  messagingSenderId: "322342125862",
+  appId: "1:322342125862:web:e0f9dd35faaf6413eac1e7",
+  measurementId: "G-CZLE72NKS4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let homes = [], leads = [], editingId = null, unsubs = [];
+const $ = id => document.getElementById(id);
+const digits = v => String(v || "").replace(/\D/g, "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const money = v => { const n = Number(v); return n > 0 ? n.toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : "Consulte o valor"; };
+
+function toast(t) { $("toast").textContent = t; $("toast").style.display = "block"; setTimeout(() => $("toast").style.display = "none", 2800); }
+window.formatPrice = el => { const v = el.value.replace(/\D/g, ""); el.value = v ? (Number(v) / 100).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : ""; };
+function parsePrice(s) { const v = String(s || "").replace(/\D/g, ""); return v ? Number(v) / 100 : 0; }
+function toDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+
+function stopListeners() {
+  unsubs.forEach(u => u());
+  unsubs = [];
+}
+
+function startListeners() {
+  stopListeners();
+  unsubs.push(onSnapshot(collection(db, "imoveis"), snap => {
+    homes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    $("syncStatus").textContent = "Online · Firestore";
+    renderAdmin();
+  }, () => { $("syncStatus").textContent = "Erro de permissão/conexão"; }));
+
+  unsubs.push(onSnapshot(doc(db, "config", "geral"), snap => {
+    if (snap.exists() && document.activeElement !== $("defaultWhats")) {
+      $("defaultWhats").value = snap.data().whatsapp || "";
+    }
+  }));
+
+  unsubs.push(onSnapshot(collection(db, "interesses"), snap => {
+    leads = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    renderLeads();
+  }));
+}
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    $("loginSection").style.display = "none";
+    $("adminSection").style.display = "block";
+    $("logoutBtn").style.display = "inline-flex";
+    startListeners();
+  } else {
+    stopListeners();
+    $("loginSection").style.display = "block";
+    $("adminSection").style.display = "none";
+    $("logoutBtn").style.display = "none";
+  }
+});
+
+window.login = async () => {
+  const email = $("loginEmail").value.trim(), pass = $("loginPass").value;
+  $("loginError").style.display = "none";
+  if (!email || !pass) { $("loginError").textContent = "Preencha e-mail e senha."; $("loginError").style.display = "block"; return; }
+  $("loginBtn").disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    $("loginPass").value = "";
+  } catch (e) {
+    $("loginError").textContent = "E-mail ou senha incorretos.";
+    $("loginError").style.display = "block";
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+};
+
+window.logout = async () => {
+  await signOut(auth);
+  toast("Você saiu do painel.");
+};
+
+window.saveDefaultWhats = async () => {
+  const v = digits($("defaultWhats").value);
+  await setDoc(doc(db, "config", "geral"), { whatsapp: v }, { merge: true });
+  $("defaultWhats").value = v;
+  toast("WhatsApp padrão salvo na nuvem.");
+};
+
+window.saveHome = async () => {
+  const title = $("fTitle").value.trim(), location = $("fLocation").value.trim();
+  if (!title || !location) { toast("Preencha pelo menos o título e a localização."); return; }
+
+  const files = [...$("fPhotos").files], photos = [];
+  for (const f of files) {
+    if (!f.type.startsWith("image/")) continue;
+    if (f.size > 900 * 1024) { toast("Uma foto é grande demais para o Firestore (use até ~900 KB)."); return; }
+    photos.push(await toDataURL(f));
+  }
+
+  const old = editingId ? homes.find(h => String(h.id) === String(editingId)) : null;
+  const docId = old ? String(old.id) : String(Date.now());
+  const owner = {
+    name: $("fOwnerName").value.trim(),
+    phone: $("fOwnerPhone").value.trim(),
+    email: $("fOwnerEmail").value.trim(),
+    other: $("fOwnerOther").value.trim()
+  };
+
+  const payload = {
+    title,
+    type: $("fType").value,
+    location,
+    price: parsePrice($("fPrice").value),
+    beds: $("fBeds").value,
+    baths: $("fBaths").value,
+    area: $("fArea").value,
+    desc: $("fDesc").value,
+    photos: photos.length ? photos : (old?.photos || []),
+    whats: digits($("fWhats").value),
+    status: $("fStatus").value,
+    owner,
+    createdAt: old?.createdAt || Date.now()
+  };
+
+  try {
+    await setDoc(doc(db, "imoveis", docId), payload);
+    clearForm();
+    toast(old ? "Anúncio atualizado na nuvem!" : "Imóvel publicado na nuvem!");
+  } catch (e) {
+    toast("Falha ao salvar (verifique regras do Firestore ou tamanho das fotos).");
+  }
+};
+
+window.clearForm = () => {
+  editingId = null;
+  ["fTitle","fLocation","fPrice","fBeds","fBaths","fArea","fDesc","fWhats","fPhotos","fOwnerName","fOwnerPhone","fOwnerEmail","fOwnerOther"].forEach(id => $(id).value = "");
+  $("fType").value = "Casa";
+  $("fStatus").value = "available";
+  $("saveBtn").textContent = "Adicionar imóvel";
+};
+
+window.editHome = id => {
+  const h = homes.find(x => String(x.id) === String(id));
+  if (!h) return;
+  editingId = h.id;
+  $("fTitle").value = h.title || "";
+  $("fType").value = h.type || "Casa";
+  $("fLocation").value = h.location || "";
+  $("fPrice").value = Number(h.price) > 0 ? Number(h.price).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }) : "";
+  $("fBeds").value = h.beds || "";
+  $("fBaths").value = h.baths || "";
+  $("fArea").value = h.area || "";
+  $("fDesc").value = h.desc || "";
+  $("fWhats").value = h.whats || "";
+  $("fStatus").value = h.status || "available";
+  $("fPhotos").value = "";
+  const o = h.owner || {};
+  $("fOwnerName").value = o.name || "";
+  $("fOwnerPhone").value = o.phone || "";
+  $("fOwnerEmail").value = o.email || "";
+  $("fOwnerOther").value = o.other || "";
+  $("saveBtn").textContent = "Salvar alterações";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.viewOwner = id => {
+  const h = homes.find(x => String(x.id) === String(id));
+  if (!h) return;
+  const o = h.owner || {};
+  const phoneDigits = digits(o.phone);
+  const waNum = phoneDigits.length >= 10 && !phoneDigits.startsWith("55") ? "55" + phoneDigits : phoneDigits;
+  $("oTitle").textContent = h.title;
+  $("oInfo").innerHTML = `
+    <div><strong>Nome do proprietário</strong>${esc(o.name || "Não informado")}</div>
+    <div><strong>Telefone / WhatsApp</strong>${esc(o.phone || "Não informado")}</div>
+    <div><strong>E-mail</strong>${esc(o.email || "Não informado")}</div>
+    <div><strong>Outros contatos / observações</strong>${esc(o.other || "Não informado")}</div>
+  `;
+  const btns = [];
+  if (waNum) {
+    const msg = `Olá${o.name ? " " + o.name : ""}! Surgiu um cliente interessado no seu imóvel "${h.title}" em ${h.location}. Podemos conversar?`;
+    btns.push(`<a class="btn green" href="https://wa.me/${waNum}?text=${encodeURIComponent(msg)}" target="_blank">WhatsApp do dono</a>`);
+    btns.push(`<a class="btn light" href="tel:${phoneDigits}">Ligar</a>`);
+  }
+  if (o.email) btns.push(`<a class="btn light" href="mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent("Cliente interessado: " + h.title)}">Enviar e-mail</a>`);
+  $("oBtns").innerHTML = btns.length ? btns.join("") : '<span class="help">Cadastre telefone ou e-mail ao editar este anúncio para ativar os atalhos.</span>';
+  $("ownerModal").classList.add("open");
+};
+
+window.closeOwnerModal = () => $("ownerModal").classList.remove("open");
+
+window.toggleStatus = async id => {
+  const h = homes.find(x => String(x.id) === String(id));
+  if (!h) return;
+  const next = h.status === "sold" ? "available" : "sold";
+  await setDoc(doc(db, "imoveis", String(h.id)), { status: next }, { merge: true });
+  toast(next === "sold" ? "Imóvel marcado como vendido." : "Imóvel voltou a ficar disponível.");
+};
+
+window.deleteHome = async id => {
+  const h = homes.find(x => String(x.id) === String(id));
+  if (!h || !confirm(`Excluir "${h.title}"?`)) return;
+  await deleteDoc(doc(db, "imoveis", String(h.id)));
+  toast("Anúncio excluído.");
+};
+
+window.deleteLead = async id => {
+  await deleteDoc(doc(db, "interesses", String(id)));
+  toast("Registro removido.");
+};
+
+function renderLeads() {
+  $("leadsList").innerHTML = leads.length ? leads.map(l => `
+    <div class="adminrow">
+      <div>
+        <strong>${esc(l.imovelTitulo || "Imóvel")}</strong>
+        <small>${esc(l.imovelLocation || "")} · Clique em ${esc(l.data || "")}</small>
+      </div>
+      <div class="actions">
+        <button class="btn green" onclick="viewOwner('${esc(l.imovelId)}')">Ver dono</button>
+        <button class="btn danger" onclick="deleteLead('${esc(l.id)}')">Limpar</button>
+      </div>
+    </div>
+  `).join("") : '<p class="muted">Nenhum clique de interesse registrado ainda.</p>';
+}
+
+function renderAdmin() {
+  $("adminList").innerHTML = homes.length ? homes.map(h => {
+    const ownerLabel = h.owner?.name ? ` · Dono: ${esc(h.owner.name)}` : "";
+    return `<div class="adminrow">
+      <div><strong>${esc(h.title)}</strong><small>${esc(h.location)} · ${esc(h.type)} · ${money(h.price)} · ${h.status === "sold" ? "Vendida" : "Disponível"} · ${(h.photos || []).length} foto(s)${ownerLabel}</small></div>
+      <div class="actions">
+        <button class="btn light" onclick="viewOwner('${esc(h.id)}')">Ver dono</button>
+        <button class="btn light" onclick="editHome('${esc(h.id)}')">Editar</button>
+        <button class="btn" onclick="toggleStatus('${esc(h.id)}')">${h.status === "sold" ? "Marcar disponível" : "Marcar vendida"}</button>
+        <button class="btn danger" onclick="deleteHome('${esc(h.id)}')">Excluir</button>
+      </div>
+    </div>`;
+  }).join("") : '<p class="muted">Nenhum imóvel cadastrado ainda.</p>';
+}
+
+window.exportBackup = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ whatsapp: $("defaultWhats").value || "", homes }, null, 2)], { type:"application/json" }));
+  a.download = "dados-imoveis.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Backup exportado.");
+};
+
+window.importBackup = async inp => {
+  const f = inp.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()), list = Array.isArray(d) ? d : d.homes;
+    if (!Array.isArray(list) || !confirm(`Importar ${list.length} imóvel(is) para o Firestore?`)) return;
+    const batch = writeBatch(db);
+    for (const h of list) {
+      const id = String(h.id || Date.now() + Math.random());
+      const { id: _, ...data } = h;
+      batch.set(doc(db, "imoveis", id), { ...data, createdAt: data.createdAt || Date.now() });
+    }
+    if (d.whatsapp !== undefined) batch.set(doc(db, "config", "geral"), { whatsapp: digits(d.whatsapp) }, { merge: true });
+    await batch.commit();
+    toast("Backup importado na nuvem!");
+  } catch { toast("Arquivo inválido."); }
+  inp.value = "";
+};
+</script></body></html>
