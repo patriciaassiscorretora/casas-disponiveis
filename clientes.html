@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173b30">
-<title>Casas Disponíveis | Imóveis à venda</title>
+<title>Patrícia Carla Assis | Imóveis à venda</title>
 <style>
 :root{--green:#173b30;--green2:#245746;--gold:#d2b477;--ink:#1d2925;--muted:#68766e;--bg:#f5f7f4;--line:#e1e8e2}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--green);color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{font-weight:850;font-size:1.3rem}.brand span{color:#e5c98e}nav{display:flex;gap:18px}nav a{color:#eff6f0;text-decoration:none}
+header{background:var(--green);color:#fff;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.2rem;color:#fff}.brand span{color:#e5c98e}
+.brand img{height:44px;width:auto;background:#fff;border-radius:8px;padding:3px 6px;object-fit:contain}
+nav{display:flex;gap:18px}nav a{color:#eff6f0;text-decoration:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#17251f;text-decoration:none;font-weight:750;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font:inherit;font-weight:750}
 .btn.green{background:var(--green);color:white}.btn.light{background:#edf2ed;color:var(--green)}
 .hero{padding:58px 5%;background:linear-gradient(115deg,#173b30,#2c604b);color:white}.kicker{color:#e5c98e;text-transform:uppercase;font-size:.77rem;letter-spacing:1.4px;font-weight:800}
@@ -21,15 +23,24 @@ section{padding:38px 5%}.sectionhead{display:flex;align-items:end;justify-conten
 .navbtn{position:absolute;top:50%;transform:translateY(-50%);background:#0000007a;color:#fff;border:0;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:grid;place-items:center;z-index:2}.navbtn.prev{left:8px}.navbtn.next{right:8px}
 .photocount{position:absolute;right:9px;bottom:9px;background:#00000080;color:#fff;font-size:.72rem;padding:2px 7px;border-radius:99px;font-weight:700}
 .body{padding:17px;display:flex;flex-direction:column;flex:1}.loc{font-size:.88rem;color:var(--muted)}.body h3{margin:7px 0;cursor:pointer}.price{font-size:1.3rem;font-weight:850;color:var(--green);margin:8px 0}.body p{color:var(--muted);font-size:.9rem;line-height:1.5;min-height:38px}.details{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;color:#526158;font-size:.84rem;margin-top:auto}.card-actions{display:flex;gap:8px;margin-top:14px}.card-actions .btn{flex:1}
-footer{background:#10271f;color:#d5e1d9;padding:25px 5%;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172d24;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:30;max-width:90%;text-align:center}
+footer{background:#10271f;color:#d5e1d9;padding:25px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.footer-brand{display:flex;align-items:center;gap:12px}.footer-brand img{height:48px;background:#fff;border-radius:8px;padding:3px 6px;object-fit:contain}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172d24;color:#fff;padding:12px 18px;border-radius:9px;display:none;z-index:30;max-width:90%;text-align:center}
 .modal-bg{position:fixed;inset:0;background:#0d1c16b8;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal-bg.open{display:flex}.modal{background:#fff;border-radius:14px;max-width:700px;width:100%;max-height:92vh;overflow:auto;position:relative}.modal-close{position:absolute;top:10px;right:10px;z-index:4;background:#fff;color:var(--ink);border:0;width:34px;height:34px;border-radius:50%;font-size:1.25rem;cursor:pointer;display:grid;place-items:center}.modal-photo{height:320px;background:#e3eae4;position:relative;display:grid;place-items:center;font-size:3.5rem;color:#597265}.modal-photo img{width:100%;height:100%;object-fit:cover}.modal-body{padding:20px}.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 20px 0}.thumbs img{width:62px;height:46px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:.6;border:2px solid transparent}.thumbs img.active{opacity:1;border-color:var(--green)}
 @media(max-width:760px){nav{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.search{flex-direction:column}.hero{padding:45px 5%}.modal-photo{height:230px}}
 @media(max-width:520px){.cards{grid-template-columns:1fr}.card-actions{flex-direction:column}}
 </style></head>
 <body>
-<header><div class="brand">CASAS <span>DISPONÍVEIS</span></div><nav><a href="#inicio">Início</a><a href="#imoveis">Imóveis</a></nav><a class="btn" href="#imoveis">Ver imóveis</a></header>
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Patrícia Carla Assis - CRECI 51604" onerror="this.style.display='none'">
+    <div>CASAS <span>DISPONÍVEIS</span></div>
+  </div>
+  <nav><a href="#inicio">Início</a><a href="#imoveis">Imóveis</a></nav>
+  <a class="btn" href="#imoveis">Ver imóveis</a>
+</header>
 <main>
-<section class="hero" id="inicio"><div class="kicker">Seu próximo endereço começa aqui</div><h1>Encontre um lugar para chamar de seu.</h1><p>Veja imóveis disponíveis, conheça os detalhes e fale diretamente com o corretor para tirar dúvidas ou agendar uma visita.</p>
+<section class="hero" id="inicio"><div class="kicker">Seu próximo endereço começa aqui</div><h1>Encontre um lugar para chamar de seu.</h1><p>Veja imóveis disponíveis, conheça os detalhes e fale diretamente com a corretora para tirar dúvidas ou agendar uma visita.</p>
 <div class="search">
 <input id="searchText" placeholder="Buscar por cidade, bairro ou título">
 <select id="filterType"><option value="">Todos os tipos</option><option>Casa</option><option>Apartamento</option><option>Terreno</option><option>Sítio</option><option>Fazenda</option><option>Comercial</option></select>
@@ -39,7 +50,13 @@ footer{background:#10271f;color:#d5e1d9;padding:25px 5%;display:flex;justify-con
 </div></section>
 <section id="imoveis"><div class="sectionhead"><div><h2>Imóveis disponíveis</h2><p class="muted">Entre em contato para consultar condições e agendar uma visita.</p></div></div><div class="cards" id="cards"></div></section>
 </main>
-<footer><div><strong>CASAS DISPONÍVEIS</strong><p>Imóveis à venda</p></div><div>Atendimento direto com o corretor</div></footer>
+<footer>
+  <div class="footer-brand">
+    <img src="logo.png" alt="Patrícia Carla Assis" onerror="this.style.display='none'">
+    <div><strong>Patrícia Carla Assis</strong><div style="font-size:.88rem;color:#b8cabf">Corretora de imóveis · CRECI - 51604</div></div>
+  </div>
+  <div>Atendimento direto com a corretora</div>
+</footer>
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="modal-close" onclick="closeModal()">×</button><div class="modal-photo" id="mPhoto"></div><div class="thumbs" id="mThumbs"></div><div class="modal-body"><div class="loc" id="mLoc"></div><h2 id="mTitle" style="margin:6px 0"></h2><div class="price" id="mPrice"></div><div class="details" id="mDetails"></div><p id="mDesc" style="white-space:pre-line;line-height:1.6;margin:14px 0"></p><button class="btn green" id="mBuy" style="width:100%">Tenho interesse / Comprar</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
