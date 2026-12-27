@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173b30">
-<title>Painel do Administrador | Casas Disponíveis</title>
+<title>Painel do Administrador | Patrícia Carla Assis</title>
 <style>
 :root{--green:#173b30;--green2:#245746;--gold:#d2b477;--ink:#1d2925;--muted:#68766e;--bg:#f5f7f4;--line:#e1e8e2;--red:#a83232}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--green);color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{font-weight:850;font-size:1.3rem}.brand span{color:#e5c98e}
+header{background:var(--green);color:#fff;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.2rem;text-decoration:none;color:#fff}.brand span{color:#e5c98e}
+.brand img{height:42px;width:auto;background:#fff;border-radius:8px;padding:3px 6px;object-fit:contain}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#17251f;text-decoration:none;font-weight:750;border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font:inherit;font-weight:750}
 .btn.green{background:var(--green);color:white}.btn.light{background:#edf2ed;color:var(--green)}.btn.danger{background:#fae8e8;color:#982c2c}
 section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;max-width:1000px;margin:auto;box-shadow:0 5px 18px #12261b0a}
 .login-box{max-width:400px;margin:48px auto;text-align:left}.login-box h2{margin-bottom:6px}
+.login-logo{display:block;height:80px;margin:0 auto 14px;object-fit:contain}
 .paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{margin:0;font-size:1.6rem}.muted{color:var(--muted);line-height:1.5;margin:6px 0 0}
 .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.field{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:650}.field.full{grid-column:1/-1}
 .field input,.field textarea,.field select{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;background:white;color:var(--ink)}
@@ -30,7 +32,10 @@ section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);bord
 </style></head>
 <body>
 <header>
-  <div class="brand">CASAS <span>ADMIN</span></div>
+  <div class="brand">
+    <img src="logo.png" alt="Patrícia Carla Assis" onerror="this.style.display='none'">
+    <div>CASAS <span>ADMIN</span></div>
+  </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn" href="clientes.html" target="_blank">Abrir site dos clientes</a>
     <button class="btn light" id="logoutBtn" style="display:none" onclick="logout()">Sair</button>
@@ -38,11 +43,11 @@ section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);bord
 </header>
 
 <main>
-<!-- Tela de login -->
 <section id="loginSection">
   <div class="panel login-box">
-    <h2>Entrar no painel</h2>
-    <p class="muted">Use o e-mail e a senha de administrador cadastrados no Firebase.</p>
+    <img class="login-logo" src="logo.png" alt="Patrícia Carla Assis - CRECI 51604" onerror="this.style.display='none'">
+    <h2 style="text-align:center">Entrar no painel</h2>
+    <p class="muted" style="text-align:center">Use o e-mail e a senha de administrador cadastrados no Firebase.</p>
     <div style="display:grid;gap:12px;margin-top:18px">
       <label class="field">E-mail<input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" autocomplete="username"></label>
       <label class="field">Senha<input id="loginPass" type="password" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></label>
@@ -52,7 +57,6 @@ section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);bord
   </div>
 </section>
 
-<!-- Painel protegido -->
 <section id="adminSection" style="display:none"><div class="panel">
   <div class="paneltop">
     <div><h2>Área do administrador / corretor</h2><p class="muted">Sincronizado em tempo real com o site dos clientes via Firebase Firestore.</p></div>
@@ -66,7 +70,7 @@ section{padding:32px 5%}.panel{background:#fff;border:1px solid var(--line);bord
     <label class="field">Quartos<input id="fBeds" type="number" min="0" placeholder="Ex.: 3"></label>
     <label class="field">Banheiros<input id="fBaths" type="number" min="0" placeholder="Ex.: 2"></label>
     <label class="field">Área (m²)<input id="fArea" placeholder="Ex.: 120"></label>
-    <label class="field">Fotos do imóvel (até 10)<input id="fPhotos" type="file" accept="image/*" multiple><span class="help">Até 10 fotos por imóvel: o painel comprime automaticamente para caber no Firestore.</span></label>
+    <label class="field">Fotos do imóvel (até 10)<input id="fPhotos" type="file" accept="image/*" multiple><span class="help">A marca d'água é gravada automaticamente em cada foto enviada.</span></label>
     <label class="field full">Descrição<textarea id="fDesc" placeholder="Descreva os detalhes, diferenciais e condições do imóvel."></textarea></label>
     <label class="field">WhatsApp do corretor<input id="fWhats" placeholder="DDD + número, somente números"><span class="help">Ex.: 5532999999999.</span></label>
     <label class="field">Situação inicial<select id="fStatus"><option value="available">Disponível</option><option value="sold">Vendida</option></select></label>
@@ -136,6 +140,26 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const MAX_PHOTOS = 10;
 
+const LOGO_SRC = "logo.png";
+const watermarkImg = new Image();
+watermarkImg.crossOrigin = "anonymous";
+watermarkImg.src = LOGO_SRC;
+
+function drawWatermark(ctx, width, height) {
+  if (!watermarkImg.complete || !watermarkImg.naturalWidth) return;
+  const pad = Math.round(Math.min(width, height) * 0.03);
+  const targetW = Math.round(width * 0.24);
+  const ratio = watermarkImg.naturalHeight / watermarkImg.naturalWidth;
+  const targetH = Math.round(targetW * ratio);
+  const x = width - targetW - pad;
+  const y = height - targetH - pad;
+
+  ctx.save();
+  ctx.globalAlpha = 0.72;
+  ctx.drawImage(watermarkImg, x, y, targetW, targetH);
+  ctx.restore();
+}
+
 let homes = [], leads = [], editingId = null, unsubs = [];
 const $ = id => document.getElementById(id);
 const digits = v => String(v || "").replace(/\D/g, "");
@@ -172,6 +196,7 @@ function renderCompressed(img, maxDim, quality) {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   ctx.drawImage(img, 0, 0, width, height);
+  drawWatermark(ctx, width, height);
   return canvas.toDataURL("image/jpeg", quality);
 }
 
@@ -310,7 +335,7 @@ window.saveHome = async () => {
 
     let photos = old?.photos || [];
     if (files.length) {
-      btn.textContent = "Comprimindo fotos...";
+      btn.textContent = "Aplicando marca d'água...";
       const imgs = [];
       for (const f of files) imgs.push(await loadImage(f));
       const res = await compressBatchToLimit(imgs, metaBytes);
